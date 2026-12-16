@@ -2,7 +2,9 @@
 
 UCI format (batch1.dat ... batch10.dat), one sample per line, libsvm-like:
 
-    <gas_label>;<concentration> 1:<f1> 2:<f2> ... 128:<f128>
+    <gas_label> 1:<f1> 2:<f2> ... 128:<f128>
+
+(some mirrors write the header as <gas_label>;<concentration>; both are accepted).
 
 16 MOX sensors x 8 features = 128 features, 6 gases, 10 batches over 36 months.
 Gas labels: 1 ethanol, 2 ethylene, 3 ammonia, 4 acetaldehyde, 5 acetone, 6 toluene.
@@ -29,7 +31,10 @@ def _parse_batch(path: Path):
             if not line:
                 continue
             head, *feats = line.split()
-            lab, c = head.split(";")
+            # The UCI archive writes a bare label ("1"); other mirrors use "1;10.000"
+            # with the concentration in ppmv. Concentration is NaN when absent.
+            lab, _, c = head.partition(";")
+            c = c or "nan"
             row = np.zeros(N_FEATURES)
             for tok in feats:
                 k, v = tok.split(":")

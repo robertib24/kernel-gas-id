@@ -98,3 +98,17 @@ def test_rff_unbiased_and_converges():
     assert all(a > b for a, b in zip(errs, errs[1:]))          # monotone decrease
     # error ~ 1/sqrt(D): x64 in D -> ~x8 smaller (allow slack)
     assert 5 < errs[0] / errs[-1] < 12
+
+
+# ---------- data ----------
+
+def test_parse_batch_both_header_formats(tmp_path):
+    from kgid.data import N_FEATURES, _parse_batch
+    feats = " ".join(f"{k}:{k * 0.5}" for k in range(1, N_FEATURES + 1))
+    p = tmp_path / "batch1.dat"
+    p.write_text(f"3 {feats}\n\n5;12.5 {feats}\n")
+    X, y, conc = _parse_batch(p)
+    assert X.shape == (2, N_FEATURES)
+    np.testing.assert_array_equal(y, [3, 5])
+    np.testing.assert_allclose(X[0], np.arange(1, N_FEATURES + 1) * 0.5)
+    assert np.isnan(conc[0]) and conc[1] == 12.5

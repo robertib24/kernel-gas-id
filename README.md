@@ -45,9 +45,16 @@ Add `--synthetic` to any script to run it on a synthetic drifting e-nose (for pi
 |---|---|---|
 | 1 | How does the bandwidth control bias/variance and model complexity? | accuracy vs γ, support-vector fraction vs γ, decision regions in 2D PCA |
 | 2 | How many random features are needed to match the exact kernel? | Gram error vs D (log-log slope, theory −0.5), accuracy vs D, training time |
-| 3 | How fast does each model degrade as sensors drift? | accuracy per later batch for linear / RBF / RFF |
+| 3 | How fast does each model degrade as sensors drift? | accuracy per later batch for linear / RBF / RFF; per-gas recall vs batch; confusion matrices (early vs late batches) |
 
 Default split for exp 1–2: batches 1–2, stratified 60/20/20 train/val/test. Exp 3: select on an 80/20 split of batches 1–2, refit on all of batches 1–2, test on batches 3–10.
+
+## First results (UCI data, seeds 0 1 2)
+
+- **Exp 1:** validation accuracy peaks at γ = 0.03 (val 0.988, held-out test 0.985 ± 0.006). Smaller γ underfits (0.93 at 1e-4); larger γ overfits (train 1.0, test 0.92 at γ = 1).
+- **Exp 2** (γ = 0.03): the log-log slope of the Gram error is **−0.500**, which matches the O(1/√D) rate. RFF reaches the exact SVM's test accuracy (≈0.985) from D ≈ 2048. Because n is small (~1000), the exact SMO fit (~0.1 s) is faster than RFF for D ≥ 1024.
+- **Exp 3:** every model scores ~0.99 on validation, so the validation split cannot tell the models apart on drift robustness. Mean accuracy over batches 3–10: linear 0.67, RBF 0.66, RFF 0.70, with large swings across seeds. By batch 10 all three are at 0.35–0.45.
+- **Which gases drift worst:** RBF/RFF never predict **toluene** on later batches (recall 0; it is mostly labelled ethanol). 74 of its 79 training samples come from batch 1. Acetaldehyde collapses by batch 10 for every model, and ammonia and acetaldehyde drift toward ethanol in batches 7–10.
 
 ## Repository layout
 
@@ -76,10 +83,10 @@ report/          derivations, report, slides
 - [x] Kernels, SMO SVM, one-vs-rest multiclass, Random Fourier Features
 - [x] Verification tests (sklearn agreement, KKT, PSD, RFF 1/√D rate)
 - [x] Experiment scripts 1–3, smoke-tested with `--synthetic`
-- [ ] Download the UCI data and run all three experiments
-- [ ] Check the batch-file parser (`src/kgid/data.py::_parse_batch`) on the real files
+- [x] Download the UCI data and run all three experiments
+- [x] Check the batch-file parser on the real files (the UCI archive has a bare label and no `;concentration`; both formats are now parsed and tested)
 - [ ] Exp 2: optionally add training time vs number of samples n
-- [ ] Exp 3: per-gas confusion matrices (which gases drift worst)
+- [x] Exp 3: per-gas confusion matrices (which gases drift worst)
 - [ ] Report: the two derivations (SVM dual + KKT; RFF via Bochner)
 - [ ] Slides
 

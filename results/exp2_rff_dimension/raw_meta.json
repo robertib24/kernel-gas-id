@@ -1,0 +1,28 @@
+{
+  "synthetic": false,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "train_batches": [
+    1,
+    2
+  ],
+  "out": null,
+  "gamma": 0.03,
+  "C": 10.0,
+  "dims": [
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "gram_sample": 500,
+  "loglog_slope_gram_mae": -0.4995260478354336
+}

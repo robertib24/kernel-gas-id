@@ -7,3 +7,4 @@ data/raw/
 results/*_synthetic/
 .ipynb_checkpoints/
 .DS_Store
+results/*.log
