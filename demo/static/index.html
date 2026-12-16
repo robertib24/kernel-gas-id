@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A live 3D demo of kernel methods for gas identification: an SVM trained by our SMO solver, random Fourier features, and 36 months of sensor drift.">
+  <title>kernel-gas-id live demo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080604'/%3E%3Cpath d='M3 25 C8 25 10 7 16 7 S24 25 29 25' fill='none' stroke='%23efebe4' stroke-width='2.6'/%3E%3Crect x='13.5' y='4.5' width='5' height='5' fill='%23efebe4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body data-scene="landscape">
+  <canvas id="gl" role="img" aria-label="3D view of the current scene"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+
+  <header id="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 C8 26 10 6 16 6 S24 26 30 26"/><rect x="13.5" y="3.5" width="5" height="5"/></svg>
+      <div>
+        <h1>kernel-gas-id</h1>
+        <p class="subtitle">Kernel methods for gas identification from a drifting sensor array, computed live</p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Scenes">
+      <button type="button" class="tab" data-scene="landscape" aria-keyshortcuts="1"><span class="tab-name">Kernel landscape</span><span class="tab-sub">experiment 1</span></button>
+      <button type="button" class="tab" data-scene="rff" aria-keyshortcuts="2"><span class="tab-name">Random features</span><span class="tab-sub">experiment 2</span></button>
+      <button type="button" class="tab" data-scene="drift" aria-keyshortcuts="3"><span class="tab-name">Sensor drift</span><span class="tab-sub">experiment 3</span></button>
+    </nav>
+    <div class="top-end">
+      <button type="button" id="rotate" class="toggle-btn" aria-pressed="true" aria-keyshortcuts="R" title="Auto-rotate (R)"><span class="switch"></span>Auto-rotate</button>
+      <p id="source" class="source"><span>Connecting to the demo server…</span></p>
+    </div>
+  </header>
+
+  <div id="caption"></div>
+  <aside id="left" class="panel left" aria-label="Scene controls"></aside>
+  <aside id="right" class="panel right" aria-label="Live results"></aside>
+  <div id="bottom" class="dock"></div>
+
+  <p class="hints">
+    <span>drag to <b>orbit</b></span><span>right-drag to <b>pan</b></span><span>scroll or pinch to <b>zoom</b></span>
+    <span class="extra"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> scenes</span><span><kbd>space</kbd> play</span>
+    <span class="extra"><kbd>H</kbd> hide panels</span><span class="extra"><kbd>F</kbd> fullscreen</span>
+  </p>
+
+  <div id="tooltip" class="tooltip" role="tooltip"></div>
+  <div id="loading" class="loading" role="status"><div class="spinner keep-motion"></div><span>Loading…</span></div>
+  <div id="fatal" class="fatal" hidden><h2>Can’t start the demo</h2><p></p></div>
+  <noscript><div class="fatal"><h2>This demo needs JavaScript</h2><p>Turn JavaScript on and reload. The 3D views run on WebGL2: Safari 15 or later, Chrome, Edge or Firefox.</p></div></noscript>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

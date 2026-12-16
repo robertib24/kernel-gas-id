@@ -49,6 +49,24 @@ Add `--synthetic` to any script to run it on a synthetic drifting e-nose (for pi
 
 Default split for exp 1–2: batches 1–2, stratified 60/20/20 train/val/test. Exp 3: select on an 80/20 split of batches 1–2, refit on all of batches 1–2, test on batches 3–10.
 
+## Live 3D demo
+
+An interactive demo for presenting the project, with one scene per experiment. A small local Python server runs the project's own code: the SMO solver, Random Fourier Features and the three drift models. A WebGL page in the browser draws the results. It needs no extra packages and no internet connection.
+
+```bash
+python3 demo/server.py           # Windows: python demo\server.py; opens http://127.0.0.1:8765
+```
+
+On macOS you can also double-click `demo/run_demo.command` in Finder. It uses `.venv` if one exists. The demo uses port 8765 because macOS reserves 5000 for AirPlay; pass `--port` to change it. It runs in any WebGL2 browser (Safari 15+, Chrome, Edge, Firefox). Without the UCI files it falls back to the synthetic e-nose; `--synthetic` forces that.
+
+| Scene | What you see |
+|---|---|
+| 1 · Kernel landscape (exp 1) | One-vs-rest RBF SVM on the 2D PCA view, drawn as terrain: land is f(x) > 0, the coastline is the decision boundary, thin contours are the ±1 margin, and pins are support vectors (white: 0 < α < C, violet: α = C). Moving γ or C re-solves the dual on the server; *Replay training* animates the real SMO iterates and the KKT gap. |
+| 2 · Random features (exp 2) | A 60 × 60 exact RBF Gram matrix (dots) with its random-feature estimate from the first D features (surface, brighter = larger error). *Grow D* takes D from 1 to 4096; the error chart follows the 1/√D line. |
+| 3 · Sensor drift (exp 3) | All 13,910 measurements in the 3 most gas-separating directions of batches 1–2 (LDA, display only). Linear, RBF (ours) and RFF models trained on batches 1–2 are replayed over 36 months. Red rings mark wrong predictions; trails follow each gas's median. |
+
+Keys: `1` `2` `3` switch scenes · `space` replay / grow D (again to stop) / play · `←` `→` step through batches · `R` or the *Auto-rotate* switch toggles auto-rotate (off by default when the system asks for reduced motion) · `H` hides the panels · `F` toggles fullscreen. Drag to orbit, right-drag to pan, scroll or pinch to zoom, and double-click to reset the view.
+
 ## First results (UCI data, seeds 0 1 2)
 
 - **Exp 1:** validation accuracy peaks at γ = 0.03 (val 0.988, held-out test 0.985 ± 0.006). Smaller γ underfits (0.93 at 1e-4); larger γ overfits (train 1.0, test 0.92 at γ = 1).
@@ -61,6 +79,7 @@ Default split for exp 1–2: batches 1–2, stratified 60/20/20 train/val/test. 
 ```
 src/kgid/        kernels, SMO SVM, RFF, data loading, experiment helpers
 experiments/     one script per controlled investigation
+demo/            live 3D demo: server.py (JSON API on kgid) + static/ (WebGL front end)
 tests/           verification against sklearn / numerical checks
 data/            download script (raw data is gitignored)
 results/         experiment outputs
@@ -88,6 +107,7 @@ report/          derivations, report, slides
 - [x] Check the batch-file parser on the real files (the UCI archive has a bare label and no `;concentration`; both formats are now parsed and tested)
 - [ ] Exp 2: optionally add training time vs number of samples n
 - [x] Exp 3: per-gas confusion matrices (which gases drift worst)
+- [x] Live 3D demo for the presentation (`demo/`)
 - [ ] Report: the two derivations (SVM dual + KKT; RFF via Bochner)
 - [ ] Slides
 

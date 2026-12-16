@@ -14,6 +14,7 @@ Decision function:  f(x) = sum_i a_i y_i K(x_i, x) + b
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Callable
 
 import numpy as np
 
@@ -39,11 +40,17 @@ def smo_solve(
     tol: float = 1e-3,
     max_iter: int = 100_000,
     record_every: int = 0,
+    callback: Callable[[int, np.ndarray, np.ndarray, float], None] | None = None,
 ) -> SMOResult:
     """Solve the SVM dual given a precomputed Gram matrix K and labels y in {-1,+1}.
 
     tol is the stopping tolerance on the maximal KKT violation m(a) - M(a)
     (same meaning as LIBSVM's eps / sklearn's tol).
+
+    callback(n_steps, alpha, G, gap), if given, is called before every step with the
+    current iterate (after n_steps SMO updates), including the final, converged one.
+    alpha and G are the solver's live arrays: copy them to keep them. Use
+    intercept_from_gradient(alpha, G, y, C) to get the matching intercept b.
     """
     y = np.asarray(y, dtype=float)
     n = y.shape[0]
@@ -71,6 +78,8 @@ def smo_solve(
         gap = m - M
         if record_every and it % record_every == 0:
             history.append((it, gap, _dual_objective(alpha, G)))
+        if callback is not None:
+            callback(it - 1, alpha, G, float(gap))
         if gap < tol:
             converged = True
             break
@@ -109,6 +118,11 @@ def smo_solve(
 def _dual_objective(alpha: np.ndarray, G: np.ndarray) -> float:
     # 1/2 a^T Q a - e^T a = 1/2 a^T (G + e) - e^T a = 1/2 a^T (G - e)
     return float(0.5 * alpha @ (G - 1.0))
+
+
+def intercept_from_gradient(alpha, G, y, C) -> float:
+    """Intercept b of the iterate (alpha, G = Q alpha - e); b = -rho."""
+    return -_compute_rho(alpha, G, np.asarray(y, dtype=float), C)
 
 
 def _compute_rho(alpha, G, y, C) -> float:

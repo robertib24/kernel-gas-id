@@ -63,6 +63,22 @@ def test_kkt_conditions(moons):
     assert kkt_violation(a, y, K, m.intercept_, C) < 1e-3
 
 
+def test_smo_callback_reports_iterates(moons):
+    from kgid.smo_svm import intercept_from_gradient, smo_solve
+    X, y = moons
+    K = rbf_kernel(X, gamma=1.0)
+    seen = []
+    res = smo_solve(K, y, 1.0, tol=1e-4,
+                    callback=lambda n, a, G, gap: seen.append((n, a.copy(), G.copy(), gap)))
+    steps = [n for n, *_ in seen]
+    assert steps == list(range(len(seen)))                 # once per step, starting at 0
+    assert np.all(seen[0][1] == 0)                          # starts from alpha = 0
+    n, a, G, gap = seen[-1]                                 # last call = converged iterate
+    assert res.converged and gap < 1e-4
+    np.testing.assert_array_equal(a, res.alpha)
+    assert np.isclose(intercept_from_gradient(a, G, y, 1.0), res.b)
+
+
 def test_linear_kernel_primal_weights():
     """With a linear kernel, w = sum a_i y_i x_i must match sklearn's coef_."""
     X, y = make_classification(n_samples=200, n_features=4, n_informative=3,
