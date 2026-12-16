@@ -6,7 +6,7 @@ Course project: *Kernel Methods and Nonlinear Classification*. It's an integrate
 
 ## The problem
 
-Industrial gas detectors use arrays of cheap MOX sensors. Each sensor responds to several gases, the responses are nonlinear, and they drift with age. We classify **which gas** is present (6 classes) from 128 features (16 sensors × 8 features), using the UCI *Gas Sensor Array Drift* dataset (10 batches recorded over 36 months).
+Industrial gas detectors use arrays of cheap MOX sensors. Each sensor responds to several gases, the responses are nonlinear, and they drift with age. We classify **which gas** is present (6 classes) from 128 features (16 sensors × 8 features), using the UCI [*Gas Sensor Array Drift* dataset](https://archive.ics.uci.edu/dataset/224/gas+sensor+array+drift+dataset) (10 batches recorded over 36 months, 13,910 samples).
 
 ## What is implemented from scratch
 
@@ -75,6 +75,7 @@ report/          derivations, report, slides
 ## References
 
 - Vergara et al., *Chemical gas sensor drift compensation using classifier ensembles*, Sensors and Actuators B, 2012 (dataset).
+- Gas Sensor Array Drift dataset, UCI Machine Learning Repository: https://archive.ics.uci.edu/dataset/224/gas+sensor+array+drift+dataset
 - Platt, *Sequential Minimal Optimization*, 1998. Fan, Chen & Lin, *Working set selection using second order information*, JMLR 2005.
 - Rahimi & Recht, *Random Features for Large-Scale Kernel Machines*, NeurIPS 2007.
 
