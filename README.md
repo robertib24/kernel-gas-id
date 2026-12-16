@@ -51,13 +51,13 @@ Default split for exp 1–2: batches 1–2, stratified 60/20/20 train/val/test. 
 
 ## Live 3D demo
 
-An interactive demo for presenting the project, with one scene per experiment. A small local Python server runs the project's own code: the SMO solver, Random Fourier Features and the three drift models. A WebGL page in the browser draws the results. It needs no extra packages and no internet connection.
+An interactive demo for presenting the project, with one scene per experiment. A small local Python server runs the project's own code: the SMO solver, Random Fourier Features and the three drift models. A WebGL page in the browser draws the results. It needs nothing beyond `requirements.txt`, and no internet connection once the data is downloaded.
 
 ```bash
 python3 demo/server.py           # Windows: python demo\server.py; opens http://127.0.0.1:8765
 ```
 
-On macOS you can also double-click `demo/run_demo.command` in Finder. It uses `.venv` if one exists. The demo uses port 8765 because macOS reserves 5000 for AirPlay; pass `--port` to change it. It runs in any WebGL2 browser (Safari 15+, Chrome, Edge, Firefox). Without the UCI files it falls back to the synthetic e-nose; `--synthetic` forces that.
+It runs in any WebGL2 browser (Safari 15+, Chrome, Edge, Firefox). The server uses port 8765 because macOS reserves 5000 for AirPlay; if 8765 is taken it moves to the next free port and prints the address. `--port` picks another start port. Without the UCI files it falls back to the synthetic e-nose, and `--synthetic` forces that.
 
 | Scene | What you see |
 |---|---|
@@ -66,6 +66,29 @@ On macOS you can also double-click `demo/run_demo.command` in Finder. It uses `.
 | 3 · Sensor drift (exp 3) | All 13,910 measurements in the 3 most gas-separating directions of batches 1–2 (LDA, display only). Linear, RBF (ours) and RFF models trained on batches 1–2 are replayed over 36 months. Red rings mark wrong predictions; trails follow each gas's median. |
 
 Keys: `1` `2` `3` switch scenes · `space` replay / grow D (again to stop) / play · `←` `→` step through batches · `R` or the *Auto-rotate* switch toggles auto-rotate (off by default when the system asks for reduced motion) · `H` hides the panels · `F` toggles fullscreen. Drag to orbit, right-drag to pan, scroll or pinch to zoom, and double-click to reset the view.
+
+### Running the demo on a Mac
+
+The project needs Python 3.10 or newer. Run `python3 --version` in Terminal to check. If it shows an older version (the `python3` that comes with Apple's developer tools is often 3.9), install a current Python from [python.org](https://www.python.org/downloads/macos/) or with Homebrew (`brew install python`).
+
+1. Set it up once, in Terminal:
+
+   ```bash
+   git clone https://github.com/robertib24/kernel-gas-id.git
+   cd kernel-gas-id
+   python3 -m venv .venv
+   .venv/bin/python -m pip install -r requirements.txt
+   .venv/bin/python data/download.py      # the UCI data; without it the demo uses the synthetic e-nose
+   ```
+
+2. Double-click `demo/run_demo.command` in Finder. A Terminal window opens, starts the server with the `.venv` Python, and opens the demo in your default browser. From Terminal, `./demo/run_demo.command` does the same and passes options on, for example `./demo/run_demo.command --synthetic`.
+3. To stop the demo, press Ctrl+C in that Terminal window or close the window.
+
+If something goes wrong:
+
+- **macOS won't open `run_demo.command`** (it "cannot be opened", or "Apple could not verify" it): this happens when the project was downloaded as a ZIP instead of cloned. Run `xattr -d com.apple.quarantine demo/run_demo.command` once in the project folder, or start the demo from Terminal with `.venv/bin/python demo/server.py`. If Terminal says *permission denied*, run `chmod +x demo/run_demo.command`.
+- **The download stops with `CERTIFICATE_VERIFY_FAILED`:** Python from python.org has to install its certificates once. Double-click *Install Certificates.command* in the `/Applications/Python 3.x` folder, then run the download again. You can also download the zip from the [UCI page](https://archive.ics.uci.edu/dataset/224/gas+sensor+array+drift+dataset) and put `batch1.dat` to `batch10.dat` in `data/raw/`.
+- **The top bar says *Synthetic e-nose (UCI data not found)*:** the server found no batch files in `data/raw/`. Run the download from step 1, then restart the demo.
 
 ## First results (UCI data, seeds 0 1 2)
 
