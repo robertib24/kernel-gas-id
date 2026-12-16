@@ -1,0 +1,86 @@
+# kernel-gas-id
+
+Kernel methods for **gas identification from a metal-oxide (MOX) sensor array**, with a focus on how the models behave as the sensors **drift** over 36 months.
+
+Course project: *Kernel Methods and Nonlinear Classification*. It's an integrated project covering both the mathematics and the implementation.
+
+## The problem
+
+Industrial gas detectors use arrays of cheap MOX sensors. Each sensor responds to several gases, the responses are nonlinear, and they drift with age. We classify **which gas** is present (6 classes) from 128 features (16 sensors × 8 features), using the UCI *Gas Sensor Array Drift* dataset (10 batches recorded over 36 months).
+
+## What is implemented from scratch
+
+| Component | File | Verified by |
+|---|---|---|
+| RBF / polynomial / linear kernels, vectorized Gram | `src/kgid/kernels.py` | brute-force check; symmetry and PSD eigenvalue test |
+| Soft-margin SVM dual solver: **SMO** with second-order working-set selection (Fan et al. 2005) | `src/kgid/smo_svm.py` | decision values, intercept and support set vs `sklearn.svm.SVC`; KKT residual; linear-kernel primal `w` vs sklearn `coef_` |
+| One-vs-rest multiclass wrapper (Gram computed once) | `src/kgid/smo_svm.py` | prediction agreement with sklearn |
+| **Random Fourier Features** (Bochner) | `src/kgid/rff.py` | Gram error decreases monotonically, ≈ 1/√D |
+
+The comparison methods are a **linear SVM** (sklearn `LinearSVC`) as the linear baseline and **RFF + linear SVM** as an approximate kernel machine.
+
+## Setup
+
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+pip install -e .
+python data/download.py          # fetches batch1.dat ... batch10.dat into data/raw/
+pytest                           # verification suite
+```
+
+## Reproducing the experiments
+
+Each experiment changes **one factor**, runs over seeds `0 1 2` and reports mean ± std. Validation data (from the training batches) is used for model selection; the held-out test data is never used for selection.
+
+```bash
+python experiments/exp1_bandwidth.py                 # factor: RBF gamma (C fixed)
+python experiments/exp2_rff_dimension.py --gamma G   # factor: RFF dimension D (use best gamma from exp1)
+python experiments/exp3_drift.py                     # factor: test batch / time since calibration
+```
+
+Add `--synthetic` to any script to run it on a synthetic drifting e-nose (for pipeline testing only, not for the report). Outputs (CSV + PNG + JSON metadata) go to `results/<experiment>/`.
+
+| Exp | Question | Main outputs |
+|---|---|---|
+| 1 | How does the bandwidth control bias/variance and model complexity? | accuracy vs γ, support-vector fraction vs γ, decision regions in 2D PCA |
+| 2 | How many random features are needed to match the exact kernel? | Gram error vs D (log-log slope, theory −0.5), accuracy vs D, training time |
+| 3 | How fast does each model degrade as sensors drift? | accuracy per later batch for linear / RBF / RFF |
+
+Default split for exp 1–2: batches 1–2, stratified 60/20/20 train/val/test. Exp 3: select on an 80/20 split of batches 1–2, refit on all of batches 1–2, test on batches 3–10.
+
+## Repository layout
+
+```
+src/kgid/        kernels, SMO SVM, RFF, data loading, experiment helpers
+experiments/     one script per controlled investigation
+tests/           verification against sklearn / numerical checks
+data/            download script (raw data is gitignored)
+results/         experiment outputs
+report/          derivations, report, slides
+```
+
+## Mathematics (report)
+
+1. Soft-margin SVM: primal → Lagrangian → dual, KKT conditions, support-vector characterization, and why only inner products appear (the kernel trick).
+2. Random Fourier Features: Bochner's theorem → unbiased estimator of the RBF kernel; concentration gives an O(1/√D) error, which experiment 2 tests directly.
+
+## References
+
+- Vergara et al., *Chemical gas sensor drift compensation using classifier ensembles*, Sensors and Actuators B, 2012 (dataset).
+- Platt, *Sequential Minimal Optimization*, 1998. Fan, Chen & Lin, *Working set selection using second order information*, JMLR 2005.
+- Rahimi & Recht, *Random Features for Large-Scale Kernel Machines*, NeurIPS 2007.
+
+## Status / TODO
+
+- [x] Kernels, SMO SVM, one-vs-rest multiclass, Random Fourier Features
+- [x] Verification tests (sklearn agreement, KKT, PSD, RFF 1/√D rate)
+- [x] Experiment scripts 1–3, smoke-tested with `--synthetic`
+- [ ] Download the UCI data and run all three experiments
+- [ ] Check the batch-file parser (`src/kgid/data.py::_parse_batch`) on the real files
+- [ ] Exp 2: optionally add training time vs number of samples n
+- [ ] Exp 3: per-gas confusion matrices (which gases drift worst)
+- [ ] Report: the two derivations (SVM dual + KKT; RFF via Bochner)
+- [ ] Slides
+
+Time budget (~36 h): 7 theory, 10 implementation/verification, 11 experiments, 8 analysis/report/slides.
